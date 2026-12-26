@@ -15,3 +15,20 @@
 - 수준: 세포주 4개 (levels(airway$cell) 결과 적기)
 - 각 세포주에 trt 1개, untrt 1개씩 → 세포주 안에서 처리 전후를 비교하는 구조
 - design = ~ cell + dex: 세포주 차이를 먼저 빼고 dex 효과를 봄
+
+<normalization>
+DESeq2 
+median of ratio
+
+1. 샘플들 유전자 별로 제곱근 값 구하기 -> pseudo ref sample 만들기
+2. 만든 ref로 샘플별 유전자 각각의 ratio 구하기
+3. 샘플 별 ratio 값들의 평균 = size factor 구하기
+4. 샘플 마다 고유한 sizefactor로 샘플들 유전자 값 정규화
+
+TPM을 DESeq2 입력으로 쓰지 않는 이유는 세 가지입니다.
+
+1. 정밀도 정보가 사라집니다: 5 → 10과 500 → 1,000은 둘 다 2배지만, 믿을 만한 정도가 다릅니다. TPM은 몇 개를 읽었는지를 지워서 이 차이를 구분할 수 없게 만듭니다.
+2. 모델과 맞지 않습니다: DESeq2의 음이항 모델은 정수 count용인데, TPM은 이미 나누고 곱한 소수 값입니다.
+3. composition 문제가 남습니다: TPM은 샘플마다 합을 100만으로 맞춘 비율이라, 한 유전자가 크게 늘면 나머지가 줄어 보이는 착시가 그대로 있습니다.
+
+그래서 DESeq2에는 raw count를 넣고, 정규화는 size factor로 모델 안에서 합니다.

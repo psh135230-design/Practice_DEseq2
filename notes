@@ -1,0 +1,17 @@
+## 데이터 구조 (airway)
+
+- 샘플 수: 8개 (dex 처리 4, 미처리 4)
+- 전체 유전자 수: nrow(airway) 결과 적기
+- 필터링 뒤 유전자 수: 16,139개
+
+### dex (관심 변수)
+- 수준: untrt, trt
+- 기준(첫 번째 수준): untrt (relevel로 지정)
+- 의미: dexamethasone 미처리 / 처리
+- LFC = log2(trt ÷ untrt) → 양수는 처리하면 증가, 음수는 감소
+- resultsNames(dds)의 비교 이름: dex_trt_vs_untrt
+
+### cell (보정 변수)
+- 수준: 세포주 4개 (levels(airway$cell) 결과 적기)
+- 각 세포주에 trt 1개, untrt 1개씩 → 세포주 안에서 처리 전후를 비교하는 구조
+- design = ~ cell + dex: 세포주 차이를 먼저 빼고 dex 효과를 봄
